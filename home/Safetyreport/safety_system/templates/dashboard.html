@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8fafc;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+
+        /* Navigation Styles */
+        .nav-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-container.collapsed {
+            transform: translateX(-240px);
+        }
+
+        .nav-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .nav-title {
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            margin: 0.25rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.3);
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 1.25rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-toggle:hover {
+            background: #1d4ed8;
+            transform: scale(1.05);
+        }
+
+        /* Main Content Styles */
+        .main-wrapper {
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+        }
+
+        .main-wrapper.expanded {
+            margin-left: 40px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            padding: 2rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            text-align: center;
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            color: #6b7280;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-card.total .stat-number { color: #10b981; }
+        .stat-card.progress .stat-number { color: #f59e0b; }
+        .stat-card.completed .stat-number { color: #2563eb; }
+
+        .filters-section {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+            margin-bottom: 3rem;
+        }
+
+        .filters-section h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+            color: #1f2937;
+        }
+
+        .filters-form {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            align-items: end;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .filter-group input {
+            padding: 0.75rem 1rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s ease;
+            background: #fafafa;
+        }
+
+        .filter-group input:focus {
+            outline: none;
+            border-color: #2563eb;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .filter-button {
+            padding: 0.75rem 2rem;
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            height: fit-content;
+        }
+
+        .filter-button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .charts-section {
+            display: grid;
+            gap: 3rem;
+        }
+
+        .chart-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            border: 1px solid #e5e7eb;
+        }
+
+        .chart-container h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 2rem;
+            color: #1f2937;
+            text-align: center;
+        }
+
+        .chart-wrapper {
+            position: relative;
+            height: 400px;
+            margin: 0 auto;
+        }
+
+        .chart-wrapper canvas {
+            max-height: 100%;
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                transform: translateX(-240px);
+            }
+
+            .nav-container.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .main-wrapper.expanded {
+                margin-left: 0;
+            }
+            .container {
+                padding: 0 15px;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .stat-number {
+                font-size: 2rem;
+            }
+
+            .filters-form {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-wrapper {
+                height: 300px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .filters-section,
+            .chart-container {
+                padding: 1.5rem;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Toggle Button -->
+    <button class="nav-toggle" id="navToggle">☰</button>
+
+    <!-- Navigation Sidebar -->
+    <nav class="nav-container" id="navContainer">
+        <div class="nav-header">
+            <div class="nav-logo">🛡️</div>
+            <div class="nav-title">Safety Admin</div>
+        </div>
+        <div class="nav-menu">
+            <a href="{%url 'dashboard'%}" class="nav-item active">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{%url 'admin_dashboard'%}" class="nav-item">
+                <span class="icon">📋</span>
+                <span>View Incidents</span>
+            </a>
+            <a href="{%url 'logout'%}" class="nav-item">
+                <span class="icon">🚪</span>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper" id="mainWrapper">
+    <div class="header">
+        <div class="container">
+            <h1>🛡️ Safety Admin Dashboard</h1>
+            <p>Monitor and manage incident reports across all departments</p>
+        </div>
+    </div>
+
+    <div class="container main-content">
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card total">
+                <div class="stat-number">{{ total_incidents }}</div>
+                <div class="stat-label">Total Incidents</div>
+            </div>
+            <div class="stat-card progress">
+                <div class="stat-number">{{ inprogress_incidents }}</div>
+                <div class="stat-label">Not Completed</div>
+            </div>
+            <div class="stat-card completed">
+                <div class="stat-number">{{ completed_incidents }}</div>
+                <div class="stat-label">Completed</div>
+            </div>
+        </div>
+
+        <!-- Filters Section -->
+        <div class="filters-section">
+            <h2>🔍 Search & Filter Reports</h2>
+            <form method="get" action="" class="filters-form">
+                <div class="filter-group">
+                    <label for="month_filter">Month:</label>
+                    <input type="month" id="month_filter" name="month_filter" value="{{ month_filter }}">
+                </div>
+
+                <div class="filter-group">
+                    <label for="id_filter">Report ID</label>
+                    <input type="text" id="id_filter" name="id_filter" placeholder="Search by ID..." value="{{ filter_id }}">
+                </div>
+                <div class="filter-group">
+                    <label for="name_filter">Reporter Name</label>
+                    <input type="text" id="name_filter" name="name_filter" placeholder="Search by Name..." value="{{ filter_name }}">
+                </div>
+                <div class="filter-group">
+                    <label for="location_filter">Location</label>
+                    <input type="text" id="location_filter" name="location_filter" placeholder="Search by Location..." value="{{ filter_location }}">
+                </div>
+                <div class="filter-group">
+                    <button type="submit" class="filter-button">Apply Filters</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="charts-section">
+            <div class="chart-container">
+                <h2>📊 Incident Completion Status</h2>
+                <div class="chart-wrapper">
+                    <canvas id="completionChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>🏢 Incidents by Department</h2>
+                <div class="chart-wrapper">
+                    <canvas id="departmentChart"></canvas>
+                </div>
+            </div>
+
+            <div class="chart-container">
+                <h2>📍 Incidents by Location</h2>
+                <div class="chart-wrapper">
+                    <canvas id="locationChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Navigation Toggle Functionality
+        const navToggle = document.getElementById('navToggle');
+        const navContainer = document.getElementById('navContainer');
+        const mainWrapper = document.getElementById('mainWrapper');
+
+        navToggle.addEventListener('click', function() {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                navContainer.classList.toggle('mobile-open');
+            } else {
+                navContainer.classList.toggle('collapsed');
+                mainWrapper.classList.toggle('expanded');
+            }
+        });
+
+        // Close mobile nav when clicking outside
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768 && 
+                !navContainer.contains(e.target) && 
+                !navToggle.contains(e.target)) {
+                navContainer.classList.remove('mobile-open');
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                navContainer.classList.remove('mobile-open');
+            }
+        });
+
+        // Completion Chart
+        const completionLabels = {{ completion_labels|safe }};
+        const completedData = {{ completed_counts|safe }};
+        const notCompletedData = {{ not_completed_counts|safe }};
+        const ctxCompletion = document.getElementById('completionChart').getContext('2d');
+        new Chart(ctxCompletion, {
+            type: 'bar',
+            data: {
+                labels: completionLabels,
+                datasets: [
+                    {
+                        label: 'Resolved',
+                        data: completedData,
+                        backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                        borderColor: 'rgba(16, 185, 129, 1)',
+                        borderWidth: 2,
+                        borderRadius: 4,
+                    },
+                    {
+                        label: 'Not Resolved',
+                        data: notCompletedData,
+                        backgroundColor: 'rgba(239, 68, 68, 0.8)',
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        borderWidth: 2,
+                        borderRadius: 4,
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'top',
+                        labels: {
+                            padding: 20,
+                            font: { size: 14, weight: 'bold' }
+                        }
+                    },
+                    title: { 
+                        display: true, 
+                        text: 'Completed vs Not Completed Incidents',
+                        font: { size: 16, weight: 'bold' },
+                        padding: 20
+                    }
+                },
+                scales: {
+                    x: { 
+                        stacked: true,
+                        stacked: false,
+                        grid: { display: false },
+                        ticks: { font: { size: 12 } }
+                    },
+                    y: { 
+                        stacked: true, 
+                        stacked: false,
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0,0,0,0.1)' },
+                        ticks: { font: { size: 12 } }
+                    }
+                }
+            }
+        });
+
+        // Department Chart
+        const deptData = {{ department_data|safe }};
+        const deptLabels = deptData.map(item => item.department);
+        const deptCounts = deptData.map(item => item.count);
+        const ctxDept = document.getElementById('departmentChart').getContext('2d');
+        new Chart(ctxDept, {
+            type: 'bar',
+            data: {
+                labels: deptLabels,
+                datasets: [{
+                    label: 'Reports by Department',
+                    data: deptCounts,
+                    backgroundColor: 'rgba(37, 99, 235, 0.8)',
+                    borderColor: 'rgba(37, 99, 235, 1)',
+                    borderWidth: 2,
+                    borderRadius: 6,
+                }]
+            },
+            options: { 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        display: false
+                    }
+                },
+                scales: { 
+                    x: {
+                        grid: { display: false },
+                        ticks: { font: { size: 12 } }
+                    },
+                    y: { 
+                        beginAtZero: true,
+                        grid: { color: 'rgba(0,0,0,0.1)' },
+                        ticks: { font: { size: 12 } }
+                    }
+                }
+            }
+        });
+
+        // Location Chart
+        const locData = {{ location_data|safe }};
+        const locLabels = locData.map(item => item.location);
+        const locCounts = locData.map(item => item.count);
+        const ctxLoc = document.getElementById('locationChart').getContext('2d');
+        new Chart(ctxLoc, {
+            type: 'doughnut',
+            data: {
+                labels: locLabels,
+                datasets: [{
+                    label: 'Reports by Location',
+                    data: locCounts,
+                    backgroundColor: [
+                        'rgba(239, 68, 68, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(236, 72, 153, 0.8)',
+                        'rgba(14, 165, 233, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(239, 68, 68, 1)',
+                        'rgba(245, 158, 11, 1)',
+                        'rgba(16, 185, 129, 1)',
+                        'rgba(139, 92, 246, 1)',
+                        'rgba(236, 72, 153, 1)',
+                        'rgba(14, 165, 233, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: { 
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: { size: 12 }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

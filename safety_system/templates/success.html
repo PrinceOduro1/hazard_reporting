@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Incident Submitted</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <!-- Bootstrap 4 CDN -->
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+</head>
+<body style="background-color: #f8f9fa;">
+
+<div class="container mt-5">
+    <div class="alert alert-success text-center shadow-lg p-4 rounded">
+        <h3 class="alert-heading mb-3">✅ Report Submitted Successfully!</h3>
+        <p class="lead">Thank you, <strong>{{ name }}</strong>. Your incident has been reported.</p>
+        <hr>
+        <p><strong>Your Tracking ID:</strong></p>
+        <h4 class="text-primary font-weight-bold">{{ tracking_id }}</h4>
+        <p class="mt-2">You can use this ID to track your report status later.</p>
+        <a href="/" class="btn btn-outline-primary mt-4">Submit Another Report</a>
+    </div>
+</div>
+
+</body>
+</html>

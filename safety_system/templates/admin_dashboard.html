@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <style>
+        body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f8fafc;
+    color: #1e293b;
+}
+
+h1, h2 {
+    margin: 2rem 0 1rem;
+}
+
+form {
+    margin-bottom: 1.5rem;
+}
+
+
+input[type="text"] {
+    padding: 0.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    width: 280px;
+    max-width: 90%;
+}
+
+button[type="submit"] {
+    padding: 0.5rem 1rem;
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    margin-left: 0.5rem;
+    cursor: pointer;
+}
+
+button[type="submit"]:hover {
+    background: #1d4ed8;
+}
+
+/* Table Styling */
+table {
+    width: 100%;
+    margin-top: 1rem;
+    border-collapse: collapse;
+    background: white;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+
+th, td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+    font-size: 0.95rem;
+}
+
+th {
+    background-color: #f1f5f9;
+    font-weight: 600;
+}
+
+tr:hover {
+    background-color: #f9fafb;
+}
+
+select {
+    padding: 0.4rem;
+    border-radius: 4px;
+    border: 1px solid #cbd5e1;
+}
+        /* Navigation Styles */
+        .nav-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            width: 280px;
+            background: linear-gradient(135deg, #1e293b, #334155);
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            transition: transform 0.3s ease;
+        }
+
+        .nav-container.collapsed {
+            transform: translateX(-240px);
+        }
+
+        .nav-header {
+            padding: 2rem 1.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-logo {
+            width: 40px;
+            height: 40px;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .nav-title {
+            color: white;
+            font-size: 1.25rem;
+            font-weight: 600;
+        }
+
+        .nav-menu {
+            padding: 1.5rem 0;
+        }
+
+        .nav-item {
+            display: block;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            padding: 1rem 1.5rem;
+            margin: 0.25rem 1rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: rgba(59, 130, 246, 0.2);
+            color: white;
+            transform: translateX(4px);
+        }
+
+        .nav-item.active {
+            background: rgba(59, 130, 246, 0.3);
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 1.25rem;
+            width: 20px;
+            text-align: center;
+        }
+
+        .nav-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1001;
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1.25rem;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .nav-toggle:hover {
+            background: #1d4ed8;
+            transform: scale(1.05);
+        }
+
+        /* Main Content Styles */
+        .main-wrapper {
+            margin-left: 280px;
+            transition: margin-left 0.3s ease;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .main-wrapper.expanded {
+            margin-left: 40px;
+        }
+        @media (max-width: 768px) {
+            .nav-container {
+                transform: translateX(-240px);
+            }
+
+            .nav-container.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+                padding: 1rem;
+            }
+
+            h1, h2 {
+                margin-left: 0;
+                font-size: 1.25rem;
+            }
+
+            input[type="text"] {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.85rem;
+                overflow-x: auto;
+                display: block;
+                width: 100%;
+            }
+
+            form {
+                width: 100%;
+            }
+
+            .search-export-group {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+}
+
+
+    </style>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+<script src="https://code.jquery.com/jquery-3.5.1.slim.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</head>
+<body>
+    <!-- Navigation Toggle Button -->
+    <button class="nav-toggle" id="navToggle">☰</button>
+
+    <!-- Navigation Sidebar -->
+    <nav class="nav-container" id="navContainer">
+        <div class="nav-header">
+            <div class="nav-logo">🛡️</div>
+            <div class="nav-title">Safety Admin</div>
+        </div>
+        <div class="nav-menu">
+            <a href="{%url 'dashboard'%}" class="nav-item active">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="{%url 'admin_dashboard'%}" class="nav-item">
+                <span class="icon">📋</span>
+                <span>View Incidents</span>
+            </a>
+            <a href="{%url 'logout'%}" class="nav-item" onclick="handleLogout()">
+                <span class="icon">🚪</span>
+                <span>Logout</span>
+            </a>
+        </div>
+    </nav>
+    <div class="main-wrapper" id="mainWrapper">
+    <h1>Welcome Admin</h1>
+
+    <!-- Search Bar -->
+    <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem;">
+    <form method="GET" style="display: flex; align-items: center; gap: 0.5rem;">
+        <input type="text" name="q" placeholder="Search by ID, Name or Location" value="{{ query }}">
+        <input type="month" name="month" value="{{ month_filter }}" class="form-control mr-2" >
+        <button type="submit">Search</button>
+    </form>
+{% if request.user.is_superuser %}
+    <form method="GET" action="{% url 'export_to_excel' %}">
+        <button type="submit">Export to Excel</button>
+    </form>
+{% endif %}
+</div>
+
+    <h2>All Incident Reports</h2>
+    
+    <form method="POST">
+    {% csrf_token %}
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Tracking ID</th>
+                <th>Name</th>
+                <th>Department</th>
+                <th>Location</th>
+                <th>Description</th>
+                <th>Change Status</th>
+                {% if request.user.is_superuser %}
+                    <th>Assigned To</th>
+                {% endif %}
+                <th>Photo Evidence</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+            <tr>
+                <td>{{ report.tracking_id }}</td>
+                <td>{{ report.name }}</td>
+                <td>{{ report.department }}</td>
+                <td>{{ report.location }}</td>
+                <td>{{ report.description }}</td>
+                <td>
+                    <select name="status_{{ report.id }}">
+                        <option value="Submitted" {% if report.status == "Submitted" %}selected{% endif %}>Submitted</option>
+                        <option value="In Progress" {% if report.status == "In Progress" %}selected{% endif %}>In Progress</option>
+                        <option value="Resolved" {% if report.status == "Resolved" %}selected{% endif %}>Resolved</option>
+                    </select>
+                </td>
+                {% if request.user.is_superuser %}
+                <td>
+                    <select name="assigned_to_{{ report.id }}">
+                        <option value="">-- Unassigned --</option>
+                        {% for u in users %}
+                            <option value="{{ u.id }}" {% if report.assigned_to == u %}selected{% endif %}>
+                                {{ u.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </td>
+                {% endif %}
+                <td>
+        <!-- View Button -->
+        <button type="button" class="btn btn-sm btn-info" data-toggle="modal" data-target="#viewModal{{ report.id }}">
+            View
+        </button>
+    </td>
+            </tr>
+            <!-- Modal -->
+<div class="modal fade" id="viewModal{{ report.id }}" tabindex="-1" role="dialog" aria-labelledby="viewModalLabel{{ report.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="viewModalLabel{{ report.id }}">Incident {{ report.tracking_id }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body text-center">
+                {% if report.photo %}
+                    <img src="{{ report.photo.url }}" alt="Incident Image" class="img-fluid rounded">
+                {% else %}
+                    <p>No image available for this incident.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+            {% empty %}
+            <tr>
+                <td colspan="6">No reports found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <!-- One single update button -->
+    <div style="margin-top: 1rem;">
+        <button type="submit">Update All</button>
+    </div>
+</form>
+
+    </div>
+<script>
+        // Navigation Toggle Functionality
+        const navToggle = document.getElementById('navToggle');
+        const navContainer = document.getElementById('navContainer');
+        const mainWrapper = document.getElementById('mainWrapper');
+
+        navToggle.addEventListener('click', function() {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                navContainer.classList.toggle('mobile-open');
+            } else {
+                navContainer.classList.toggle('collapsed');
+                mainWrapper.classList.toggle('expanded');
+            }
+        });
+
+        // Close mobile nav when clicking outside
+        document.addEventListener('click', function(e) {
+            if (window.innerWidth <= 768 && 
+                !navContainer.contains(e.target) && 
+                !navToggle.contains(e.target)) {
+                navContainer.classList.remove('mobile-open');
+            }
+        });
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                navContainer.classList.remove('mobile-open');
+            }
+        });
+
+        
+        </script>
+</body>
+</html>
